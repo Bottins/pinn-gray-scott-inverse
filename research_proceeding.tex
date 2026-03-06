@@ -1,0 +1,52 @@
+﻿\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\title{Inverse Parameter Identification in Gray--Scott Dynamics via PINNs}
+\author{Open-Source Research Note}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We formulate an open-source framework for identifying Gray--Scott reaction parameters from observed fields using physics-informed neural networks (PINNs). The method combines data misfit and PDE residual terms in a constrained optimization objective.
+\end{abstract}
+
+\section{Problem Statement}
+On domain $\Omega\subset\mathbb{R}^2$ and time interval $[0,T]$, Gray--Scott dynamics are
+\begin{align}
+\partial_t u &= D_u\Delta u - uv^2 + F(1-u),\\
+\partial_t v &= D_v\Delta v + uv^2 - (F+K)v.
+\end{align}
+Given observations $\{u^\ast(x_i,y_i,t_i),v^\ast(x_i,y_i,t_i)\}$, estimate unknown parameters $\theta=(F,K)$.
+
+\section{PINN Formulation}
+Let $\hat{u}_\phi,\hat{v}_\phi$ be neural approximations with weights $\phi$. Define residuals
+\begin{align}
+R_u &= \partial_t\hat{u}_\phi - D_u\Delta\hat{u}_\phi + \hat{u}_\phi\hat{v}_\phi^2 - F(1-\hat{u}_\phi),\\
+R_v &= \partial_t\hat{v}_\phi - D_v\Delta\hat{v}_\phi - \hat{u}_\phi\hat{v}_\phi^2 + (F+K)\hat{v}_\phi.
+\end{align}
+Optimization minimizes
+\[
+\mathcal{L}(\phi,\theta)=\lambda_d\mathcal{L}_{\mathrm{data}}+\lambda_p\mathcal{L}_{\mathrm{pde}},
+\]
+with
+\[
+\mathcal{L}_{\mathrm{data}}=\frac{1}{N_d}\sum_i\left\|\hat{w}_\phi(z_i)-w^\ast_i\right\|_2^2,
+\quad
+\mathcal{L}_{\mathrm{pde}}=\frac{1}{N_c}\sum_j\left(|R_u(z_j)|^2+|R_v(z_j)|^2\right).
+\]
+Here $z=(x,y,t)$ and $w=(u,v)$.
+
+\section{Research Contribution}
+The project provides reproducible scripts for dataset generation, inverse PINN training, and benchmarking against data-driven baselines (CNN/LSTM), offering a compact testbed for scientific machine learning on reaction--diffusion systems.
+
+\begin{thebibliography}{9}
+\bibitem{gray1984} P. Gray, S. K. Scott, ``Autocatalytic reactions in the isothermal, continuous stirred tank reactor,'' \emph{Chem. Eng. Sci.}, 1984.
+\bibitem{turing1952} A. M. Turing, ``The Chemical Basis of Morphogenesis,'' \emph{Phil. Trans. R. Soc. B}, 1952.
+\bibitem{raissi2019} M. Raissi, P. Perdikaris, G. E. Karniadakis, ``Physics-informed neural networks,'' \emph{JCP}, 2019.
+\bibitem{karniadakis2021} G. E. Karniadakis et al., ``Physics-informed machine learning,'' \emph{Nature Reviews Physics}, 2021.
+\bibitem{rackauckas2020} C. Rackauckas et al., ``Universal Differential Equations,'' \emph{arXiv}, 2020.
+\end{thebibliography}
+
+\end{document}

@@ -1,0 +1,5 @@
+﻿# PINN Inverse per Gray-Scott - requirements
+# Install CPU or GPU PyTorch from https://pytorch.org/get-started/locally/
+torch>=2.2
+numpy>=1.24
+matplotlib>=3.7
